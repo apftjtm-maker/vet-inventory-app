@@ -104,6 +104,11 @@
     box-shadow:0 6px 16px rgba(79,70,229,.28);
     font-size:16px;
   }
+  .ic{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .ic-fill{fill:currentColor;stroke:none;}
+  #play .ic-pause{display:none;}
+  #play.playing .ic-play{display:none;}
+  #play.playing .ic-pause{display:block;}
   button.wide{width:100%;margin-top:10px;height:54px;font-size:15px;background:var(--card);}
   button.ghost{background:transparent;}
 
@@ -179,12 +184,23 @@
 </section>
 
 <div class="row">
-  <button id="prev" aria-label="이전 단어">◀ 이전</button>
-  <button id="play" class="primary" aria-label="전체 연속 재생">▶ 전체 재생</button>
-  <button id="next" aria-label="다음 단어">다음 ▶</button>
+  <button id="prev" aria-label="이전 단어">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>이전</span>
+  </button>
+  <button id="play" class="primary" aria-label="전체 연속 재생">
+    <svg class="ic ic-play ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6c0-.9 1-1.4 1.7-.9l8.2 6.4c.6.5.6 1.4 0 1.8l-8.2 6.4c-.7.5-1.7 0-1.7-.9z"/></svg>
+    <svg class="ic ic-pause ic-fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1.3"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.3"/></svg>
+    <span id="playLabel">전체 재생</span>
+  </button>
+  <button id="next" aria-label="다음 단어">
+    <span>다음</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+  </button>
 </div>
 
-<button id="replay" class="wide">🔁 현재 단어만 3회 다시 듣기</button>
+<button id="replay" class="wide">
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.2 4.6v4.6h-4.6"/></svg>
+  <span>현재 단어만 3회 다시 듣기</span>
+</button>
 
 <section class="settings">
   <div class="field">
@@ -251,7 +267,7 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var enEl=$("en"), koEl=$("ko"), glEl=$("gl"), badgeEl=$("badge"), counterEl=$("counter"),
-      barEl=$("bar"), playBtn=$("play"), prevBtn=$("prev"), nextBtn=$("next"), replayBtn=$("replay"),
+      barEl=$("bar"), playBtn=$("play"), playLabel=$("playLabel"), prevBtn=$("prev"), nextBtn=$("next"), replayBtn=$("replay"),
       rateSel=$("rate"), meaningChk=$("meaning"), voiceSel=$("voice"), listEl=$("list"), warnEl=$("warn");
 
   var synth = window.speechSynthesis || null;
@@ -311,10 +327,12 @@
   }
   function updatePlayBtn(){
     if(playing){
-      playBtn.textContent = "⏸ 일시정지";
+      playBtn.classList.add("playing");
+      playLabel.textContent = "일시정지";
       playBtn.setAttribute("aria-label","일시정지");
     } else {
-      playBtn.textContent = "▶ 전체 재생";
+      playBtn.classList.remove("playing");
+      playLabel.textContent = "전체 재생";
       playBtn.setAttribute("aria-label","전체 연속 재생");
     }
     requestWakeLock(playing);
