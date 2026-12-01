@@ -2238,13 +2238,13 @@
         right++;
         RPG.today.correct++; RPG.tot.correct++;
         S.quizXP += 5;
-        awardXP(5, "정답");
       } else {
         st.w++;
         wrong[en] = 1;
       }
     });
     writeSet(LS.wrong, wrong);
+    if(right) awardXP(right * 5, "정답 " + right + "개");
     saveStats();
     updateCounts();
 
