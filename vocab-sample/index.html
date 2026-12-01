@@ -1038,7 +1038,7 @@
   /* ---------- 이벤트 ---------- */
   playBtn.addEventListener("click", function(){
     if(!supported) return;
-    if(playing) halt();
+    if(playing){ halt(); setBadge("일시정지", true); }
     else play(state.cur);
   });
 
