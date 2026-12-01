@@ -81,7 +81,7 @@ def run():
         check("단어 데이터 로드", n >= 3270, f"{n}개")
         check("강세 데이터 전건", page.evaluate("VetDeck.hasStress()") == n, page.evaluate("VetDeck.hasStress()"))
         check("함정 발음 2개 전건", page.evaluate("VetDeck.missingTraps()") == 0, page.evaluate("VetDeck.missingTraps()"))
-        check("전체 탭 카운트", str(n) in page.inner_text("#tabAll"), page.inner_text("#tabAll"))
+        check("전체 탭 카운트", "{:,}".format(n) in page.inner_text("#tabAll") or str(n) in page.inner_text("#tabAll"), page.inner_text("#tabAll"))
         rendered = page.evaluate("document.getElementById('list').children.length")
         check("첫 렌더 80개", rendered == 80, rendered)
         t0 = time.time()
