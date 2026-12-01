@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Web Speech API로 수의학 용어를 영어 반복 + 한국어 뜻으로 듣는 음성 단어장 샘플 10단어. 반복 모드 3종·오답노트·검색·가리기 모드 지원">
+<meta name="description" content="Web Speech API로 수의학 용어를 영어 반복 + 한국어 뜻으로 듣는 음성 단어장 샘플 10단어. 상단 고정 컴팩트 플레이어·반복 모드 3종·오답노트·검색·가리기 모드 지원">
 <title>수의학 용어 음성 단어장 (샘플 10)</title>
 <!-- © 온마루 동물병원 원장 이용민, DVM -->
 <style>
@@ -19,7 +19,7 @@
     --accent-ink:#4f46e5;
     --soft:#eef2ff;
     --star:#f59e0b;
-    --radius:20px;
+    --radius:16px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -39,49 +39,58 @@
     background:var(--bg);
     color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-    line-height:1.45;
-    padding:14px 14px calc(26px + env(safe-area-inset-bottom));
+    line-height:1.42;
+    padding:10px 12px calc(22px + env(safe-area-inset-bottom));
     max-width:560px;
     margin:0 auto;
-    overflow-x:hidden;
+    overflow-x:clip;
     -webkit-text-size-adjust:100%;
   }
-  header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:4px 4px 12px;}
-  header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px;}
+  header{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:2px 2px 8px;}
+  header h1{font-size:15.5px;margin:0;font-weight:800;letter-spacing:-.2px;}
   header .tag{
-    font-size:11px;font-weight:700;color:var(--accent-ink);
-    background:var(--soft);border-radius:999px;padding:3px 9px;
+    font-size:10.5px;font-weight:700;color:var(--accent-ink);
+    background:var(--soft);border-radius:999px;padding:2px 8px;
   }
   #warn{
-    display:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;
-    background:#fef3c7;color:#78350f;font-size:13px;font-weight:600;
+    display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;
+    background:#fef3c7;color:#78350f;font-size:12.5px;font-weight:600;
   }
   #warn.show{display:block;}
 
-  /* ---------- 현재 단어 카드 ---------- */
+  /* ---------- 상단 고정 플레이어 ---------- */
+  .player{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    padding:2px 0 6px;
+    transition:box-shadow .18s ease;
+  }
+  .player.stuck{box-shadow:0 1px 0 var(--line), 0 9px 14px -12px rgba(15,23,42,.5);}
+
+  /* ---------- 현재 단어 카드 (컴팩트) ---------- */
   .card{
     background:var(--card);
     border:1px solid var(--line);
     border-radius:var(--radius);
-    padding:18px 18px 16px;
-    box-shadow:0 8px 24px rgba(15,23,42,.06);
+    padding:10px 14px 10px;
+    box-shadow:0 4px 14px rgba(15,23,42,.06);
     position:relative;
     overflow:hidden;
   }
-  .cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+  .cardhead{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
   .badge{
-    font-size:13px;font-weight:800;letter-spacing:.3px;
+    font-size:11.5px;font-weight:800;letter-spacing:.3px;
     color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));
-    padding:5px 12px;border-radius:999px;min-width:62px;text-align:center;
+    padding:3px 9px;border-radius:999px;min-width:48px;text-align:center;
     transition:opacity .2s;
   }
   .badge.idle{background:var(--soft);color:var(--muted);}
-  .counter{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto;}
+  .counter{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto;}
   .star{
-    width:42px;height:42px;flex:0 0 auto;border-radius:13px;
+    width:34px;height:34px;flex:0 0 auto;border-radius:11px;
     border:1px solid var(--line);background:var(--card);color:var(--muted);
     display:flex;align-items:center;justify-content:center;
-    font-size:22px;line-height:1;cursor:pointer;padding:0;
+    font-size:18px;line-height:1;cursor:pointer;padding:0;
     transition:transform .06s ease,color .15s,background .15s;
   }
   .star:active{transform:scale(.94);}
@@ -91,106 +100,130 @@
   }
 
   .en{
-    font-size:clamp(26px,8.6vw,40px);
+    font-size:clamp(22px,7.4vw,30px);
     font-weight:800;
-    letter-spacing:-.8px;
-    line-height:1.18;
+    letter-spacing:-.6px;
+    line-height:1.16;
     word-break:break-word;
-    margin:2px 0 10px;
+    margin:0 0 4px;
     font-family:"Segoe UI",Roboto,-apple-system,system-ui,sans-serif;
   }
-  .ko{font-size:17px;font-weight:700;color:var(--accent-ink);margin-bottom:6px;}
-  .gl{font-size:15px;color:var(--muted);font-weight:600;}
+  .ko{font-size:14.5px;font-weight:700;color:var(--accent-ink);margin-bottom:1px;}
+  .gl{font-size:13px;color:var(--muted);font-weight:600;}
 
   /* 가리기 모드 */
   .card.hide .ko,.card.hide .gl{
-    filter:blur(7px);opacity:.75;user-select:none;
+    filter:blur(6px);opacity:.75;user-select:none;
     transition:filter .16s ease,opacity .16s ease;
   }
   .card.hide.reveal .ko,.card.hide.reveal .gl{filter:none;opacity:1;}
   .hidehint{
-    display:none;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--muted);
+    display:none;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted);
   }
   .card.hide .hidehint{display:block;}
 
-  .progress{height:6px;background:var(--line);border-radius:999px;margin-top:16px;overflow:hidden;}
+  .progress{height:5px;background:var(--line);border-radius:999px;margin-top:9px;overflow:hidden;}
   .progress > i{display:block;height:100%;width:0;border-radius:999px;
     background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s ease;}
 
-  /* ---------- 재생 컨트롤 ---------- */
-  .row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-top:14px;}
+  /* ---------- 재생 바 ---------- */
   button{
-    font-family:inherit;font-size:16px;font-weight:800;color:var(--ink);
-    background:var(--card);border:1px solid var(--line);border-radius:15px;
-    height:58px;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-family:inherit;font-size:14.5px;font-weight:800;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:13px;
+    height:46px;display:flex;align-items:center;justify-content:center;gap:5px;
     cursor:pointer;transition:transform .06s ease,background .15s;
+    padding:0 6px;min-width:0;
   }
   button:active{transform:scale(.97);}
   button:disabled{opacity:.45;}
   button.primary{
     color:#fff;border:none;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
-    box-shadow:0 6px 16px rgba(79,70,229,.28);
-    font-size:16px;
+    box-shadow:0 5px 14px rgba(79,70,229,.26);
+    font-size:15px;
   }
-  .ic{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .ic{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
   .ic-fill{fill:currentColor;stroke:none;}
   #play .ic-pause{display:none;}
   #play.playing .ic-play{display:none;}
   #play.playing .ic-pause{display:block;}
-  button.wide{width:100%;margin-top:10px;height:52px;font-size:15px;background:var(--card);}
 
-  /* ---------- 설정 ---------- */
-  .settings{
-    margin-top:14px;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);padding:14px;
-    display:grid;gap:13px;
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) minmax(0,1fr) 42px;gap:6px;margin-top:8px;}
+  .row #replay{
+    width:42px;padding:0;background:var(--card);color:var(--accent-ink);
   }
-  .field{display:grid;gap:6px;min-width:0;}
-  .field > span,.field > label.lbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.2px;}
-  select{
-    font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);
-    background:var(--soft);border:1px solid transparent;border-radius:12px;
-    height:46px;padding:0 34px 0 12px;width:100%;max-width:100%;min-width:0;
-    text-overflow:ellipsis;
-    appearance:none;-webkit-appearance:none;
-    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
-    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;
-    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  .row #replay .ic{width:18px;height:18px;}
+
+  /* ---------- 1줄 툴바 ---------- */
+  .toolbar{display:flex;gap:6px;align-items:stretch;margin-top:6px;}
+  .seg{
+    flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
+    background:var(--soft);border-radius:11px;padding:2px;min-width:0;
   }
-  select:disabled{opacity:.6;}
-  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
   .seg button{
-    height:46px;font-size:14px;border-radius:12px;background:var(--soft);border:1px solid transparent;
-    color:var(--muted);font-weight:800;
+    height:32px;font-size:12.5px;font-weight:800;border-radius:9px;border:none;
+    background:transparent;color:var(--muted);padding:0;
   }
   .seg button[aria-pressed="true"]{
     background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
-    box-shadow:0 4px 12px rgba(79,70,229,.22);
+    box-shadow:0 3px 9px rgba(79,70,229,.2);
   }
-  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+  .tool{
+    height:36px;padding:0 11px;font-size:12.5px;font-weight:800;border-radius:11px;
+    background:var(--soft);border:1px solid transparent;color:var(--muted);white-space:nowrap;
+  }
+  .tool[aria-pressed="true"],.tool.on{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    box-shadow:0 3px 9px rgba(79,70,229,.2);
+  }
+
+  /* ---------- 설정 (기본 접힘) ---------- */
+  .settings{
+    margin-top:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:11px 12px;
+    display:grid;gap:10px;
+    max-height:min(46vh,380px);overflow-y:auto;
+  }
+  .settings[hidden]{display:none;}
+  .field{display:grid;gap:5px;min-width:0;}
+  .field > span,.field > label.lbl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.2px;}
+  select{
+    font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+    background:var(--soft);border:1px solid transparent;border-radius:11px;
+    height:42px;padding:0 32px 0 11px;width:100%;max-width:100%;min-width:0;
+    text-overflow:ellipsis;
+    appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  select:disabled{opacity:.6;}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
   .grid2 > *{min-width:0;}
-  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;}
   .toggle > div{min-width:0;}
-  .toggle b{font-size:15px;font-weight:700;}
-  .toggle small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);}
-  .switch{position:relative;width:56px;height:32px;flex:0 0 auto;}
+  .toggle b{font-size:14px;font-weight:700;}
+  .toggle small{display:block;font-size:11px;font-weight:600;color:var(--muted);}
+  .switch{position:relative;width:50px;height:29px;flex:0 0 auto;}
   .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
   .switch i{
     position:absolute;inset:0;border-radius:999px;background:var(--line);
     transition:background .18s;
   }
   .switch i::after{
-    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;
     background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.3);transition:transform .18s;
   }
   .switch input:checked + i{background:var(--accent);}
-  .switch input:checked + i::after{transform:translateX(24px);}
-  .voicerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
-  .voicerow button{height:46px;padding:0 12px;font-size:13px;border-radius:12px;background:var(--soft);border:1px solid transparent;color:var(--accent-ink);}
+  .switch input:checked + i::after{transform:translateX(21px);}
+  .voicerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;}
+  .voicerow button{
+    height:42px;padding:0 11px;font-size:12.5px;border-radius:11px;
+    background:var(--soft);border:1px solid transparent;color:var(--accent-ink);
+  }
   .note{
-    display:none;font-size:12px;font-weight:700;line-height:1.5;
-    color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 11px;
+    display:none;font-size:11.5px;font-weight:700;line-height:1.5;
+    color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:11px;padding:8px 10px;
   }
   .note.show{display:block;}
   @media (prefers-color-scheme: dark){
@@ -198,64 +231,65 @@
   }
 
   /* ---------- 목록 ---------- */
-  .listwrap{margin-top:18px;}
-  .listtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;}
-  .listtop h2{font-size:14px;font-weight:800;color:var(--muted);margin:0;letter-spacing:.2px;}
-  .tabs{display:flex;gap:6px;}
+  .listwrap{margin-top:12px;}
+  .listtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px;}
+  .listtop h2{font-size:12.5px;font-weight:800;color:var(--muted);margin:0;letter-spacing:.2px;}
+  .tabs{display:flex;gap:5px;}
   .tabs button{
-    height:36px;font-size:13px;font-weight:800;border-radius:999px;
-    padding:0 13px;background:var(--card);border:1px solid var(--line);color:var(--muted);
+    height:32px;font-size:12px;font-weight:800;border-radius:999px;
+    padding:0 11px;background:var(--card);border:1px solid var(--line);color:var(--muted);
   }
   .tabs button[aria-selected="true"]{
     background:var(--soft);border-color:var(--accent-ink);color:var(--accent-ink);
   }
-  .searchrow{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px;}
   .searchbox{
-    display:flex;align-items:center;gap:8px;height:46px;min-width:0;
-    background:var(--card);border:1px solid var(--line);border-radius:13px;padding:0 12px;
+    display:flex;align-items:center;gap:8px;height:42px;min-width:0;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 11px;
+    margin-bottom:7px;
   }
-  .searchbox svg{width:17px;height:17px;flex:0 0 auto;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;}
+  .searchbox svg{width:16px;height:16px;flex:0 0 auto;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;}
   .searchbox input{
     flex:1;min-width:0;border:none;background:transparent;outline:none;
-    font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);
+    font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);
   }
   .searchbox input::placeholder{color:var(--muted);font-weight:600;}
   .searchbox button{
-    height:30px;padding:0 10px;font-size:12px;border-radius:9px;background:var(--soft);
+    height:28px;padding:0 9px;font-size:11.5px;border-radius:8px;background:var(--soft);
     border:none;color:var(--muted);display:none;
   }
   .searchbox.hasq button{display:flex;}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
   .chips button{
-    height:34px;min-width:38px;padding:0 12px;font-size:13px;font-weight:800;border-radius:999px;
+    height:31px;min-width:36px;padding:0 11px;font-size:12.5px;font-weight:800;border-radius:999px;
     background:var(--card);border:1px solid var(--line);color:var(--muted);
   }
   .chips button[aria-pressed="true"]{
     background:var(--accent);border-color:var(--accent);color:#fff;
   }
   .listmsg{
-    display:none;font-size:13px;font-weight:700;color:var(--muted);
-    background:var(--card);border:1px dashed var(--line);border-radius:14px;
-    padding:16px 14px;text-align:center;line-height:1.6;
+    display:none;font-size:12.5px;font-weight:700;color:var(--muted);
+    background:var(--card);border:1px dashed var(--line);border-radius:13px;
+    padding:14px 12px;text-align:center;line-height:1.6;
   }
   .listmsg.show{display:block;}
   ol.words{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
   ol.words li{display:flex;align-items:stretch;gap:6px;}
   ol.words .pick{
-    flex:1;min-width:0;height:auto;min-height:54px;justify-content:flex-start;gap:10px;
-    padding:9px 12px;text-align:left;border-radius:14px;font-weight:700;background:var(--card);
+    flex:1;min-width:0;height:auto;min-height:48px;justify-content:flex-start;gap:9px;
+    padding:7px 10px;text-align:left;border-radius:13px;font-weight:700;background:var(--card);
+    display:flex;align-items:center;
   }
   ol.words .pick .num{
-    font-size:12px;font-weight:800;color:var(--muted);min-width:20px;font-variant-numeric:tabular-nums;
+    font-size:11.5px;font-weight:800;color:var(--muted);min-width:18px;font-variant-numeric:tabular-nums;
   }
-  ol.words .pick .w{display:grid;gap:1px;min-width:0;}
-  ol.words .pick .w .e{font-size:15px;font-weight:800;letter-spacing:-.2px;word-break:break-word;}
-  ol.words .pick .w .k{font-size:12px;font-weight:600;color:var(--muted);}
+  ol.words .pick .w{display:grid;gap:0;min-width:0;}
+  ol.words .pick .w .e{font-size:14.5px;font-weight:800;letter-spacing:-.2px;word-break:break-word;}
+  ol.words .pick .w .k{font-size:11.5px;font-weight:600;color:var(--muted);}
   ol.words .pick.active{border-color:var(--accent);background:var(--soft);}
   ol.words .pick.active .num{color:var(--accent-ink);}
   ol.words .mark{
-    width:46px;flex:0 0 auto;border-radius:14px;background:var(--card);
-    border:1px solid var(--line);color:var(--muted);font-size:19px;
+    width:42px;flex:0 0 auto;min-height:48px;height:auto;border-radius:13px;background:var(--card);
+    border:1px solid var(--line);color:var(--muted);font-size:17px;
   }
   ol.words .mark.on{color:var(--star);border-color:#fcd34d;background:#fffbeb;}
   @media (prefers-color-scheme: dark){
@@ -264,17 +298,17 @@
 
   /* ---------- 토스트 ---------- */
   #toast{
-    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
     transform:translate(-50%,12px);
-    background:rgba(15,23,42,.92);color:#fff;font-size:13px;font-weight:700;
-    padding:11px 16px;border-radius:999px;max-width:88vw;text-align:center;
+    background:rgba(15,23,42,.92);color:#fff;font-size:12.5px;font-weight:700;
+    padding:10px 15px;border-radius:999px;max-width:88vw;text-align:center;
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
   }
   #toast.show{opacity:1;transform:translate(-50%,0);}
 
-  footer{margin-top:20px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7;}
+  footer{margin-top:18px;text-align:center;font-size:11px;color:var(--muted);line-height:1.7;}
   footer .copy{
-    font-size:12px;font-weight:700;color:var(--ink);opacity:.75;margin-bottom:2px;
+    font-size:11.5px;font-weight:700;color:var(--ink);opacity:.75;margin-bottom:2px;
   }
 </style>
 </head>
@@ -287,92 +321,86 @@
 
 <div id="warn">이 브라우저는 음성 합성(Web Speech API)을 지원하지 않습니다. Chrome 최신 버전에서 열어 주세요.</div>
 
-<section class="card" id="card" aria-live="polite">
-  <div class="cardhead">
-    <span class="badge idle" id="badge">준비</span>
-    <span class="counter" id="counter">1 / 10</span>
-    <button class="star" id="star" type="button" aria-label="오답노트에 담기" aria-pressed="false">☆</button>
+<div class="player" id="player">
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="cardhead">
+      <span class="badge idle" id="badge">준비</span>
+      <span class="counter" id="counter">1 / 10</span>
+      <button class="star" id="star" type="button" aria-label="오답노트에 담기" aria-pressed="false">☆</button>
+    </div>
+    <div class="en" id="en">—</div>
+    <div class="ko" id="ko"></div>
+    <div class="gl" id="gl"></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="hidehint" id="hidehint">카드를 탭하면 발음·뜻이 보입니다</div>
+  </section>
+
+  <div class="row">
+    <button id="prev" type="button" aria-label="이전 단어">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>이전</span>
+    </button>
+    <button id="play" class="primary" type="button" aria-label="연속 재생">
+      <svg class="ic ic-play ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6c0-.9 1-1.4 1.7-.9l8.2 6.4c.6.5.6 1.4 0 1.8l-8.2 6.4c-.7.5-1.7 0-1.7-.9z"/></svg>
+      <svg class="ic ic-pause ic-fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1.3"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.3"/></svg>
+      <span id="playLabel">재생</span>
+    </button>
+    <button id="next" type="button" aria-label="다음 단어">
+      <span>다음</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+    </button>
+    <button id="replay" type="button" aria-label="현재 단어만 다시 듣기" title="현재 단어만 다시 듣기">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.2 4.6v4.6h-4.6"/></svg>
+    </button>
   </div>
-  <div class="en" id="en">—</div>
-  <div class="ko" id="ko"></div>
-  <div class="gl" id="gl"></div>
-  <div class="progress"><i id="bar"></i></div>
-  <div class="hidehint" id="hidehint">카드를 탭하면 발음·뜻이 보입니다</div>
-</section>
 
-<div class="row">
-  <button id="prev" aria-label="이전 단어">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>이전</span>
-  </button>
-  <button id="play" class="primary" aria-label="연속 재생">
-    <svg class="ic ic-play ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6c0-.9 1-1.4 1.7-.9l8.2 6.4c.6.5.6 1.4 0 1.8l-8.2 6.4c-.7.5-1.7 0-1.7-.9z"/></svg>
-    <svg class="ic ic-pause ic-fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1.3"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.3"/></svg>
-    <span id="playLabel">전체 재생</span>
-  </button>
-  <button id="next" aria-label="다음 단어">
-    <span>다음</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-  </button>
-</div>
-
-<button id="replay" class="wide">
-  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.2 4.6v4.6h-4.6"/></svg>
-  <span>현재 단어만 다시 듣기</span>
-</button>
-
-<section class="settings">
-  <div class="field">
-    <span>반복 모드</span>
+  <div class="toolbar">
     <div class="seg" id="modeSeg" role="group" aria-label="반복 모드">
-      <button type="button" data-mode="once" aria-pressed="false">1회 읽기</button>
-      <button type="button" data-mode="three" aria-pressed="true">3회 반복</button>
-      <button type="button" data-mode="loop" aria-pressed="false">무한 반복</button>
+      <button type="button" data-mode="once" aria-pressed="false">1회</button>
+      <button type="button" data-mode="three" aria-pressed="true">3회</button>
+      <button type="button" data-mode="loop" aria-pressed="false">무한</button>
     </div>
+    <button type="button" id="hideBtn" class="tool" aria-pressed="false" aria-label="가리기 모드">가리기</button>
+    <button type="button" id="settingsBtn" class="tool" aria-expanded="false" aria-controls="settings">⚙️ 설정</button>
   </div>
 
-  <div class="grid2">
+  <section class="settings" id="settings" hidden aria-label="설정">
+    <div class="grid2">
+      <label class="field">
+        <span>속도</span>
+        <select id="rate" aria-label="재생 속도">
+          <option value="0.75">0.75x 천천히</option>
+          <option value="0.85" selected>0.85x 추천</option>
+          <option value="1">1.0x 보통</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>발음 사이 간격</span>
+        <select id="gap" aria-label="발음 사이 간격">
+          <option value="500">0.5초</option>
+          <option value="800" selected>0.8초</option>
+          <option value="1200">1.2초</option>
+          <option value="1800">1.8초</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="toggle">
+      <div><b>뜻 함께 읽기 (한국어)</b><small>영어 반복 뒤에 뜻을 1회 읽습니다</small></div>
+      <label class="switch"><input type="checkbox" id="meaning" checked aria-label="뜻 함께 읽기"><i></i></label>
+    </div>
+
     <div class="field">
-      <span>속도</span>
-      <select id="rate" aria-label="재생 속도">
-        <option value="0.75">0.75x (천천히)</option>
-        <option value="0.85" selected>0.85x (추천)</option>
-        <option value="1">1.0x (보통)</option>
-      </select>
+      <span>영어 음성</span>
+      <div class="voicerow">
+        <select id="voice" aria-label="영어 음성 선택"></select>
+        <button type="button" id="voiceTest" aria-label="영어 음성 테스트">테스트</button>
+      </div>
     </div>
-    <div class="field">
-      <span>발음 사이 간격</span>
-      <select id="gap" aria-label="발음 사이 간격">
-        <option value="500">0.5초</option>
-        <option value="800" selected>0.8초</option>
-        <option value="1200">1.2초</option>
-        <option value="1800">1.8초</option>
-      </select>
-    </div>
-  </div>
 
-  <div class="field">
-    <span>영어 음성</span>
-    <select id="voice" aria-label="영어 음성 선택"></select>
-  </div>
-
-  <div class="field">
-    <span>한국어 음성 (뜻 읽기)</span>
-    <div class="voicerow">
-      <select id="koVoice" aria-label="한국어 음성 선택"></select>
-      <button type="button" id="koTest" aria-label="한국어 음성 테스트">테스트</button>
-    </div>
     <div class="note" id="koNote"></div>
-  </div>
+  </section>
 
-  <div class="toggle">
-    <div><b>뜻 함께 읽기 (한국어)</b><small>영어 반복 뒤에 뜻을 1회 읽습니다</small></div>
-    <label class="switch"><input type="checkbox" id="meaning" checked aria-label="뜻 함께 읽기"><i></i></label>
-  </div>
-
-  <div class="toggle">
-    <div><b>가리기 모드</b><small>한글 발음·뜻을 가려 두고 카드를 탭해 확인</small></div>
-    <label class="switch"><input type="checkbox" id="hideMode" aria-label="가리기 모드"><i></i></label>
-  </div>
-</section>
+</div>
 
 <section class="listwrap">
   <div class="listtop">
@@ -383,12 +411,10 @@
     </div>
   </div>
 
-  <div class="searchrow">
-    <div class="searchbox" id="searchbox">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="영어·발음·뜻 검색" aria-label="단어 검색">
-      <button type="button" id="qClear" aria-label="검색어 지우기">지우기</button>
-    </div>
+  <div class="searchbox" id="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="영어·발음·뜻 검색" aria-label="단어 검색">
+    <button type="button" id="qClear" aria-label="검색어 지우기">지우기</button>
   </div>
 
   <div class="chips" id="chips" role="group" aria-label="알파벳 필터"></div>
@@ -430,11 +456,12 @@
   var AFTER_CANCEL  = 160;   // cancel() 직후 speak 사이 뜸 (안드로이드 크롬)
 
   var $ = function(id){ return document.getElementById(id); };
-  var cardEl=$("card"), enEl=$("en"), koEl=$("ko"), glEl=$("gl"), badgeEl=$("badge"),
-      counterEl=$("counter"), barEl=$("bar"), starEl=$("star"),
-      playBtn=$("play"), playLabel=$("playLabel"), prevBtn=$("prev"), nextBtn=$("next"), replayBtn=$("replay"),
-      rateSel=$("rate"), gapSel=$("gap"), meaningChk=$("meaning"), hideChk=$("hideMode"),
-      voiceSel=$("voice"), koSel=$("koVoice"), koTest=$("koTest"), koNote=$("koNote"),
+  var playerEl=$("player"), cardEl=$("card"), enEl=$("en"), koEl=$("ko"), glEl=$("gl"),
+      badgeEl=$("badge"), counterEl=$("counter"), barEl=$("bar"), starEl=$("star"),
+      playBtn=$("play"), playLabel=$("playLabel"), prevBtn=$("prev"), nextBtn=$("next"),
+      replayBtn=$("replay"), hideBtn=$("hideBtn"), settingsBtn=$("settingsBtn"), settingsEl=$("settings"),
+      rateSel=$("rate"), gapSel=$("gap"), meaningChk=$("meaning"),
+      voiceSel=$("voice"), voiceTest=$("voiceTest"), koNote=$("koNote"),
       listEl=$("list"), listMsg=$("listMsg"), chipsEl=$("chips"),
       tabAll=$("tabAll"), tabWrong=$("tabWrong"), qInput=$("q"), searchbox=$("searchbox"),
       qClear=$("qClear"), warnEl=$("warn"), toastEl=$("toast");
@@ -445,7 +472,7 @@
   if(!supported){
     warnEl.className = "show";
     playBtn.disabled = true; replayBtn.disabled = true; prevBtn.disabled = true; nextBtn.disabled = true;
-    koTest.disabled = true;
+    voiceTest.disabled = true;
   }
 
   /* ---------- 저장값 ---------- */
@@ -662,10 +689,7 @@
       return String(a.name).localeCompare(String(b.name));
     });
 
-    var selEn = voiceSel.value;
     fillSelect(voiceSel, enVoices, "기본 음성 (en-US)");
-    var selKo = koSel.value;
-    fillSelect(koSel, koVoices, koVoices.length ? "기본 음성 (ko-KR)" : "한국어 음성 없음");
 
     // 영어: 저장값 → en-US 첫 번째 → 첫 번째
     var ei = matchByName(enVoices, prevEn);
@@ -678,7 +702,7 @@
     voiceSel.value = ei >= 0 ? String(ei) : "-1";
     enVoice = ei >= 0 ? enVoices[ei] : null;
 
-    // 한국어: 저장값 → ko-KR 첫 번째 → 첫 번째
+    // 한국어: 화면 선택 없이 자동 배정 — 저장값 → ko-KR 첫 번째 → 첫 번째
     var ki = matchByName(koVoices, prevKo);
     if(ki < 0){
       for(var j=0;j<koVoices.length;j++){
@@ -686,19 +710,14 @@
       }
     }
     if(ki < 0 && koVoices.length) ki = 0;
-    koSel.value = ki >= 0 ? String(ki) : "-1";
     koVoice = ki >= 0 ? koVoices[ki] : null;
 
     if(koVoices.length){
       koNote.className = "note";
       koNote.textContent = "";
-      koSel.disabled = false;
-      koTest.disabled = false;
     } else {
-      koSel.disabled = true;
-      koTest.disabled = true;
       koNote.className = "note show";
-      koNote.textContent = "이 기기에 한국어 음성이 설치되어 있지 않습니다. 폰 설정 → 일반 → 언어 및 입력 → 텍스트 음성 변환(Google TTS)에서 한국어 음성을 설치하면 뜻 읽기가 됩니다.";
+      koNote.textContent = "이 기기에 한국어 음성이 설치되어 있지 않아 뜻 읽기가 들리지 않을 수 있습니다. 폰 설정 → 일반 → 언어 및 입력 → 텍스트 음성 변환(Google TTS)에서 한국어 음성을 설치해 주세요.";
     }
 
     // 선택값을 살리기 위해 저장
@@ -706,19 +725,14 @@
   }
 
   function showVoiceFail(){
-    koSel.disabled = true;
-    koTest.disabled = true;
-    fillSelect(koSel, [], "한국어 음성 없음");
     fillSelect(voiceSel, [], "음성 없음");
     koNote.className = "note show";
     koNote.textContent = "음성 목록을 불러오지 못했습니다. 페이지를 새로고침하거나 Chrome 최신 버전에서 다시 열어 주세요. (음성은 인터넷 연결 없이도 기기에 설치된 것을 씁니다)";
   }
 
-  function pickVoicesFromSelects(){
+  function pickEnVoice(){
     var ei = parseInt(voiceSel.value,10);
     enVoice = (ei >= 0 && ei < enVoices.length) ? enVoices[ei] : null;
-    var ki = parseInt(koSel.value,10);
-    koVoice = (ki >= 0 && ki < koVoices.length) ? koVoices[ki] : null;
     savePrefs();
   }
 
@@ -1035,6 +1049,21 @@
     afterFilterChange();
   }
 
+  /* ---------- 가리기 / 설정 패널 ---------- */
+  function setHide(on){
+    state.hide = !!on;
+    hideBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    cardEl.classList.toggle("hide", !!on);
+    cardEl.classList.remove("reveal");
+    savePrefs();
+  }
+
+  function setSettings(open){
+    settingsEl.hidden = !open;
+    settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    settingsBtn.classList.toggle("on", !!open);
+  }
+
   /* ---------- 이벤트 ---------- */
   playBtn.addEventListener("click", function(){
     if(!supported) return;
@@ -1059,6 +1088,15 @@
   cardEl.addEventListener("click", function(){
     if(!state.hide) return;
     cardEl.classList.toggle("reveal");
+  });
+
+  hideBtn.addEventListener("click", function(){
+    setHide(!state.hide);
+    if(state.hide) toast("가리기 켜짐 · 카드를 탭하면 발음·뜻이 보입니다");
+  });
+
+  settingsBtn.addEventListener("click", function(){
+    setSettings(settingsEl.hidden);
   });
 
   var modeSeg = $("modeSeg");
@@ -1093,29 +1131,18 @@
     savePrefs();
   });
 
-  hideChk.addEventListener("change", function(){
-    state.hide = !!hideChk.checked;
-    cardEl.classList.toggle("hide", state.hide);
-    cardEl.classList.remove("reveal");
-    savePrefs();
-  });
-
   voiceSel.addEventListener("change", function(){
-    pickVoicesFromSelects();
+    pickEnVoice();
     if(playing) play(state.cur);
   });
 
-  koSel.addEventListener("change", function(){
-    pickVoicesFromSelects();
-    if(playing) play(state.cur);
-  });
-
-  koTest.addEventListener("click", function(){
+  voiceTest.addEventListener("click", function(){
     if(!supported) return;
     var wasPlaying = playing;
+    var probe = WORDS[state.cur].en;
     if(wasPlaying) halt();
     later(function(){
-      utter("한국어 음성 테스트", "ko", gen, null);
+      utter(probe, "en", gen, null);
     }, wasPlaying ? AFTER_CANCEL : 0);
   });
 
@@ -1154,14 +1181,19 @@
     }
   });
 
+  // 스크롤하면 상단 고정 영역에 옅은 그림자
+  var onScroll = function(){ playerEl.classList.toggle("stuck", window.scrollY > 6); };
+  window.addEventListener("scroll", onScroll, {passive:true});
+
   /* ---------- 기동 ---------- */
   function init(){
     // 저장된 설정 화면 반영
     rateSel.value = String(state.rate);
     gapSel.value = String(state.gap);
     meaningChk.checked = !!state.meaning;
-    hideChk.checked = !!state.hide;
+    hideBtn.setAttribute("aria-pressed", state.hide ? "true" : "false");
     cardEl.classList.toggle("hide", !!state.hide);
+    setSettings(false);
     var bs = modeSeg.querySelectorAll("button");
     for(var i=0;i<bs.length;i++){
       bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-mode") === state.mode ? "true" : "false");
@@ -1171,10 +1203,10 @@
     renderList();
     setBadge("준비", true);
     updatePlayBtn();
+    onScroll();
 
     // 음성 목록이 오기 전 빈 셀렉트가 보이지 않게
     fillSelect(voiceSel, [], "음성 불러오는 중…");
-    fillSelect(koSel, [], "음성 불러오는 중…");
 
     if(supported){
       loadVoices();
