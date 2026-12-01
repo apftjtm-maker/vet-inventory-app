@@ -410,7 +410,7 @@ function showNextLevel(){
   lvTitle.textContent = "Lv." + lv.n + " " + lv.name;
   lvDesc.textContent = lv.desc;
   lvImg.src = lv.img;
-  if(lvWide){ lvWide.src = lv.n >= 4 ? WIDE.laugh : WIDE.party; }
+  if(lvWide){ lvWide.src = WIDE.laugh; }
   lvModal.hidden = false;
   sfxFanfare(true);
   vib([40, 60, 40, 60, 110]);
