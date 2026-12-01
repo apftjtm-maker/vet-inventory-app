@@ -1,5 +1,5 @@
 /* ONMARU VetDeck — Service Worker (오프라인 캐시) */
-var CACHE = "vetdeck-v6-1";
+var CACHE = "vetdeck-v6-3";
 
 var CORE = [
   "./",
