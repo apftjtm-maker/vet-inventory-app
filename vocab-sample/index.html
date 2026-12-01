@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Web Speech API 음성으로 수의학 용어 30개를 영어 3회 반복 + 한국어 뜻으로 듣는 샘플 단어장">
+<title>수의학 용어 음성 단어장 (샘플 30)</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#4f46e5;
+    --accent2:#0ea5e9;
+    --soft:#eef2ff;
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1120;
+      --card:#131c31;
+      --ink:#f1f5f9;
+      --muted:#94a3b8;
+      --line:#25314d;
+      --soft:#1c2740;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.45;
+    padding:14px 14px calc(28px + env(safe-area-inset-bottom));
+    max-width:560px;
+    margin:0 auto;
+    -webkit-text-size-adjust:100%;
+  }
+  header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:4px 4px 12px;}
+  header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px;}
+  header .tag{
+    font-size:11px;font-weight:700;color:var(--accent);
+    background:var(--soft);border-radius:999px;padding:3px 9px;
+  }
+  #warn{
+    display:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;
+    background:#fef3c7;color:#78350f;font-size:13px;font-weight:600;
+  }
+  #warn.show{display:block;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 18px 16px;
+    box-shadow:0 8px 24px rgba(15,23,42,.06);
+    position:relative;
+    overflow:hidden;
+  }
+  .cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+  .badge{
+    font-size:13px;font-weight:800;letter-spacing:.3px;
+    color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    padding:5px 12px;border-radius:999px;min-width:62px;text-align:center;
+    transition:opacity .2s;
+  }
+  .badge.idle{background:var(--soft);color:var(--muted);}
+  .counter{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  .en{
+    font-size:clamp(26px,8.6vw,40px);
+    font-weight:800;
+    letter-spacing:-.8px;
+    line-height:1.18;
+    word-break:break-word;
+    margin:2px 0 10px;
+    font-family:"Segoe UI",Roboto,-apple-system,system-ui,sans-serif;
+  }
+  .ko{
+    font-size:17px;font-weight:700;color:var(--accent);margin-bottom:6px;
+  }
+  .gl{font-size:15px;color:var(--muted);font-weight:600;}
+
+  .progress{height:6px;background:var(--line);border-radius:999px;margin-top:16px;overflow:hidden;}
+  .progress > i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s ease;}
+
+  .row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-top:14px;}
+  button{
+    font-family:inherit;font-size:16px;font-weight:800;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    height:58px;display:flex;align-items:center;justify-content:center;gap:6px;
+    cursor:pointer;transition:transform .06s ease,background .15s;
+  }
+  button:active{transform:scale(.97);}
+  button:disabled{opacity:.45;}
+  button.primary{
+    color:#fff;border:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 6px 16px rgba(79,70,229,.28);
+    font-size:16px;
+  }
+  button.wide{width:100%;margin-top:10px;height:54px;font-size:15px;background:var(--card);}
+  button.ghost{background:transparent;}
+
+  .settings{
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;
+    display:grid;gap:12px;
+  }
+  .field{display:grid;gap:6px;}
+  .field > span{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.2px;}
+  select{
+    font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    background:var(--soft);border:1px solid transparent;border-radius:12px;
+    height:48px;padding:0 12px;width:100%;
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .toggle b{font-size:15px;font-weight:700;}
+  .switch{position:relative;width:56px;height:32px;flex:0 0 auto;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .switch i{
+    position:absolute;inset:0;border-radius:999px;background:var(--line);
+    transition:background .18s;
+  }
+  .switch i::after{
+    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.3);transition:transform .18s;
+  }
+  .switch input:checked + i{background:var(--accent);}
+  .switch input:checked + i::after{transform:translateX(24px);}
+
+  .listwrap{margin-top:16px;}
+  .listwrap h2{font-size:14px;font-weight:800;color:var(--muted);margin:0 0 8px 4px;letter-spacing:.2px;}
+  ol.words{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+  ol.words button{
+    height:auto;min-height:52px;width:100%;justify-content:flex-start;gap:10px;
+    padding:9px 12px;text-align:left;border-radius:14px;font-weight:700;
+    background:var(--card);
+  }
+  ol.words button .num{
+    font-size:12px;font-weight:800;color:var(--muted);min-width:22px;font-variant-numeric:tabular-nums;
+  }
+  ol.words button .w{display:grid;gap:1px;min-width:0;}
+  ol.words button .w .e{font-size:15px;font-weight:800;letter-spacing:-.2px;word-break:break-word;}
+  ol.words button .w .k{font-size:12px;font-weight:600;color:var(--muted);}
+  ol.words button.active{border-color:var(--accent);background:var(--soft);}
+  ol.words button.active .num{color:var(--accent);}
+
+  footer{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>수의학 용어 음성 단어장</h1>
+  <span class="tag">샘플 30</span>
+</header>
+
+<div id="warn">이 브라우저는 음성 합성(Web Speech API)을 지원하지 않습니다. Chrome 최신 버전에서 열어 주세요.</div>
+
+<section class="card">
+  <div class="cardhead">
+    <span class="badge idle" id="badge">준비</span>
+    <span class="counter" id="counter">1 / 30</span>
+  </div>
+  <div class="en" id="en">—</div>
+  <div class="ko" id="ko"></div>
+  <div class="gl" id="gl"></div>
+  <div class="progress"><i id="bar"></i></div>
+</section>
+
+<div class="row">
+  <button id="prev" aria-label="이전 단어">◀ 이전</button>
+  <button id="play" class="primary" aria-label="전체 연속 재생">▶ 전체 재생</button>
+  <button id="next" aria-label="다음 단어">다음 ▶</button>
+</div>
+
+<button id="replay" class="wide">🔁 현재 단어만 3회 다시 듣기</button>
+
+<section class="settings">
+  <div class="field">
+    <span>속도</span>
+    <select id="rate" aria-label="재생 속도">
+      <option value="0.75">0.75x (천천히)</option>
+      <option value="0.85" selected>0.85x (추천)</option>
+      <option value="1">1.0x (보통)</option>
+    </select>
+  </div>
+  <div class="field">
+    <span>영어 음성</span>
+    <select id="voice" aria-label="영어 음성 선택"></select>
+  </div>
+  <div class="toggle">
+    <b>뜻 함께 읽기 (한국어)</b>
+    <label class="switch"><input type="checkbox" id="meaning" checked aria-label="뜻 함께 읽기"><i></i></label>
+  </div>
+</section>
+
+<section class="listwrap">
+  <h2>전체 단어 30 — 탭하면 그 단어부터 재생</h2>
+  <ol class="words" id="list"></ol>
+</section>
+
+<footer>영어 3회 반복 → 한국어 뜻 1회 → 다음 단어 자동 진행<br>Web Speech API · 기기에 설치된 음성으로 재생됩니다</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var WORDS = [
+    {en:"abdominocentesis", ko:"앱도미노센테시스", gl:"복강천자"},
+    {en:"anastomosis", ko:"어내스토모시스", gl:"문합"},
+    {en:"antimesenteric", ko:"앤티메센테릭", gl:"장간막 부착 반대편"},
+    {en:"asepsis", ko:"에이셉시스", gl:"무균술"},
+    {en:"aspiration pneumonia", ko:"애스퍼레이션 뉴모니아", gl:"흡인성 폐렴"},
+    {en:"brachycephalic", ko:"브래키세팔릭", gl:"단두종"},
+    {en:"bupivacaine", ko:"뷰피바케인", gl:"부피바카인"},
+    {en:"castration", ko:"캐스트레이션", gl:"거세술"},
+    {en:"caudal", ko:"카우덜", gl:"미측"},
+    {en:"celiotomy", ko:"실리오토미", gl:"개복술"},
+    {en:"cranial", ko:"크레이니얼", gl:"두측"},
+    {en:"cyanosis", ko:"시애노시스", gl:"청색증"},
+    {en:"dehiscence", ko:"디히선스", gl:"창상 열개"},
+    {en:"diaphragmatic hernia", ko:"다이어프래그매틱 허니아", gl:"횡격막 탈장"},
+    {en:"fascia", ko:"패시아", gl:"근막"},
+    {en:"fistula", ko:"피스툴라", gl:"누공"},
+    {en:"ileus", ko:"일리어스", gl:"장폐색증"},
+    {en:"intussusception", ko:"인터서셉션", gl:"장중첩증"},
+    {en:"laceration", ko:"래서레이션", gl:"열상"},
+    {en:"ligature", ko:"리가처", gl:"결찰"},
+    {en:"mastectomy", ko:"매스텍토미", gl:"유선절제술"},
+    {en:"melena", ko:"멜레나", gl:"흑색변"},
+    {en:"neoplasia", ko:"니오플레이지아", gl:"종양"},
+    {en:"ovariohysterectomy", ko:"오배리오히스텍토미", gl:"난소자궁적출술"},
+    {en:"peritonitis", ko:"페리토나이티스", gl:"복막염"},
+    {en:"pneumothorax", ko:"뉴모토락스", gl:"기흉"},
+    {en:"pyometra", ko:"파이오메트라", gl:"자궁축농증"},
+    {en:"regurgitation", ko:"리거지테이션", gl:"역류"},
+    {en:"suture", ko:"수처", gl:"봉합사"},
+    {en:"ureteroneocystostomy", ko:"유레테로니오시스토스토미", gl:"요관 절제술 및 이식술"}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var enEl=$("en"), koEl=$("ko"), glEl=$("gl"), badgeEl=$("badge"), counterEl=$("counter"),
+      barEl=$("bar"), playBtn=$("play"), prevBtn=$("prev"), nextBtn=$("next"), replayBtn=$("replay"),
+      rateSel=$("rate"), meaningChk=$("meaning"), voiceSel=$("voice"), listEl=$("list"), warnEl=$("warn");
+
+  var synth = window.speechSynthesis || null;
+  var UtterCtor = window.SpeechSynthesisUtterance || null;
+  if(!synth || !UtterCtor){
+    warnEl.className = "show";
+    playBtn.disabled = true; replayBtn.disabled = true; prevBtn.disabled = true; nextBtn.disabled = true;
+  }
+
+  var REPEATS = 3;         // 영어 반복 횟수
+  var GAP_SAME = 800;      // 영어 반복 사이 간격 (ms)
+  var GAP_NEXT = 1000;     // 뜻 이후 다음 단어까지 간격 (ms)
+
+  var idx = 0;
+  var gen = 0;             // 세대 토큰: 재생 취소 시 증가
+  var playing = false;
+  var autoNext = true;
+  var warmed = false;
+  var timers = [];
+  var keep = [];           // utterance 참조 유지 (GC 방지)
+  var enVoices = [];
+  var enVoice = null;
+  var koVoice = null;
+  var wakeLock = null;
+
+  /* ---------- 타이머 ---------- */
+  function later(fn, ms){
+    var t = setTimeout(function(){
+      var i = timers.indexOf(t); if(i > -1) timers.splice(i,1);
+      fn();
+    }, ms);
+    timers.push(t);
+    return t;
+  }
+  function clearTimers(){
+    for(var i=0;i<timers.length;i++) clearTimeout(timers[i]);
+    timers = [];
+  }
+
+  /* ---------- 화면 ---------- */
+  function render(){
+    var w = WORDS[idx];
+    enEl.textContent = w.en;
+    koEl.textContent = w.ko;
+    glEl.textContent = w.gl;
+    counterEl.textContent = (idx+1) + " / " + WORDS.length;
+    barEl.style.width = (((idx+1)/WORDS.length)*100) + "%";
+    var btns = listEl.children;
+    for(var i=0;i<btns.length;i++){
+      if(i === idx) btns[i].classList.add("active");
+      else btns[i].classList.remove("active");
+    }
+  }
+  function setBadge(text, idle){
+    badgeEl.textContent = text;
+    badgeEl.className = idle ? "badge idle" : "badge";
+  }
+  function updatePlayBtn(){
+    if(playing){
+      playBtn.textContent = "⏸ 일시정지";
+      playBtn.setAttribute("aria-label","일시정지");
+    } else {
+      playBtn.textContent = "▶ 전체 재생";
+      playBtn.setAttribute("aria-label","전체 연속 재생");
+    }
+    requestWakeLock(playing);
+  }
+
+  /* ---------- 음성 목록 ---------- */
+  function rank(v){
+    var l = String(v.lang||"").toLowerCase().replace("_","-");
+    if(l === "en-us") return 0;
+    if(l.indexOf("en-us") === 0) return 1;
+    if(l === "en-gb") return 2;
+    if(l.indexOf("en-gb") === 0) return 3;
+    return 4;
+  }
+  function loadVoices(){
+    if(!synth || !synth.getVoices) return;
+    var all = synth.getVoices() || [];
+    if(!all.length) return;
+
+    enVoices = all.filter(function(v){ return /^en([-_]|$)/i.test(v.lang || ""); });
+    enVoices.sort(function(a,b){
+      var d = rank(a) - rank(b);
+      if(d) return d;
+      return String(a.name).localeCompare(String(b.name));
+    });
+
+    koVoice = null;
+    for(var i=0;i<all.length;i++){
+      if(/^ko([-_]|$)/i.test(all[i].lang || "")){ koVoice = all[i]; break; }
+    }
+
+    var prevName = enVoice ? (enVoice.name + "|" + enVoice.lang) : null;
+    voiceSel.innerHTML = "";
+    var def = document.createElement("option");
+    def.value = "-1";
+    def.textContent = "기본 음성 (en-US)";
+    voiceSel.appendChild(def);
+
+    for(var j=0;j<enVoices.length;j++){
+      var v = enVoices[j];
+      var o = document.createElement("option");
+      o.value = String(j);
+      o.textContent = v.name + " (" + v.lang + ")";
+      voiceSel.appendChild(o);
+    }
+
+    var pick = -1;
+    if(prevName){
+      for(var k=0;k<enVoices.length;k++){
+        if((enVoices[k].name + "|" + enVoices[k].lang) === prevName){ pick = k; break; }
+      }
+    }
+    if(pick < 0){
+      for(var m=0;m<enVoices.length;m++){
+        if(String(enVoices[m].lang||"").toLowerCase().replace("_","-") === "en-us"){ pick = m; break; }
+      }
+    }
+    if(pick < 0 && enVoices.length) pick = 0;
+
+    voiceSel.value = String(pick);
+    enVoice = pick >= 0 ? enVoices[pick] : null;
+  }
+
+  function pickVoiceFromSelect(){
+    var v = voiceSel.value;
+    var i = parseInt(v,10);
+    if(isNaN(i) || i < 0 || i >= enVoices.length) enVoice = null;
+    else enVoice = enVoices[i];
+  }
+
+  /* ---------- 발화 ---------- */
+  function utter(text, kind, g, done){
+    if(!synth || !UtterCtor){ if(done) done(); return null; }
+    var u = new UtterCtor(text);
+    var rate = parseFloat(rateSel.value) || 1;
+    u.rate = rate;
+    u.pitch = 1;
+    u.volume = 1;
+
+    if(kind === "ko"){
+      if(koVoice){ u.voice = koVoice; u.lang = koVoice.lang; }
+      else u.lang = "ko-KR";
+      u.rate = Math.max(0.7, Math.min(1, rate));
+    } else {
+      if(enVoice){ u.voice = enVoice; u.lang = enVoice.lang; }
+      else u.lang = "en-US";
+    }
+
+    var called = false;
+    var watchdog = 0;
+    var finish = function(){
+      if(called) return;
+      called = true;
+      if(watchdog) clearTimeout(watchdog);
+      if(g === gen && done) done();
+    };
+    // 발화가 끝났다는 신호가 오지 않는 경우를 대비한 안전장치
+    watchdog = setTimeout(finish, Math.max(2600, text.length * 420 + 1600));
+    u.onend = finish;
+    u.onerror = finish;
+
+    keep.push(u);
+    if(keep.length > 60) keep.splice(0, 30);
+
+    try{
+      synth.resume();
+      synth.speak(u);
+    }catch(e){
+      finish();
+    }
+    return u;
+  }
+
+  // Android Chrome: 첫 발화가 사용자 제스처 안에서 시작돼야 이후 연속 재생이 막히지 않는다.
+  function warmUp(cb){
+    if(!synth || !UtterCtor){ cb(); return; }
+    var fired = false;
+    var go = function(){
+      if(fired) return;
+      fired = true;
+      cb();
+    };
+    var u = new UtterCtor(" ");
+    u.volume = 0;
+    u.rate = 1;
+    if(enVoice){ u.voice = enVoice; u.lang = enVoice.lang; }
+    else u.lang = "en-US";
+    u.onend = go;
+    u.onerror = go;
+    keep.push(u);
+    try{
+      synth.resume();
+      synth.speak(u);
+    }catch(e){ /* 아래 타이머가 처리 */ }
+    later(go, 700);
+  }
+
+  /* ---------- 재생 흐름 ---------- */
+  function halt(){
+    gen++;
+    clearTimers();
+    // 재생 중이 아닐 때 cancel()을 부르면 안드로이드 크롬에서 다음 발화가 씹히는 경우가 있어 조건을 둔다.
+    if(synth && (synth.speaking || synth.pending)){ try{ synth.cancel(); }catch(e){} }
+    playing = false;
+    updatePlayBtn();
+  }
+
+  function start(from, auto){
+    halt();
+    if(!synth || !UtterCtor) return;
+
+    idx = Math.max(0, Math.min(WORDS.length - 1, from));
+    autoNext = !!auto;
+    playing = true;
+    var g = gen;
+
+    render();
+    updatePlayBtn();
+
+    if(warmed){
+      try{ synth.resume(); }catch(e){}
+      speakWord(g);
+    } else {
+      warmUp(function(){
+        if(g !== gen) return;
+        warmed = true;
+        speakWord(g);
+      });
+    }
+  }
+
+  function speakWord(g){
+    if(g !== gen) return;
+    var w = WORDS[idx];
+    var step = 0;
+
+    function english(){
+      if(g !== gen) return;
+      step++;
+      setBadge(step + " / " + REPEATS);
+      utter(w.en, "en", g, function(){
+        if(g !== gen) return;
+        if(step < REPEATS) later(english, GAP_SAME);
+        else afterEnglish(g);
+      });
+    }
+    english();
+  }
+
+  function afterEnglish(g){
+    if(g !== gen) return;
+    if(meaningChk.checked && koVoice !== undefined){
+      setBadge("뜻");
+      var w = WORDS[idx];
+      later(function(){
+        if(g !== gen) return;
+        utter(w.gl, "ko", g, function(){
+          if(g !== gen) return;
+          later(function(){
+            if(g !== gen) return;
+            goNext(g);
+          }, GAP_NEXT);
+        });
+      }, 260);
+    } else {
+      later(function(){
+        if(g !== gen) return;
+        goNext(g);
+      }, GAP_NEXT);
+    }
+  }
+
+  function goNext(g){
+    if(g !== gen) return;
+    if(autoNext && idx + 1 < WORDS.length){
+      idx++;
+      render();
+      speakWord(g);
+    } else {
+      halt();
+      setBadge("끝", true);
+    }
+  }
+
+  /* ---------- 화면 잠금 방지 ---------- */
+  function requestWakeLock(on){
+    if(!("wakeLock" in navigator)) return;
+    try{
+      if(on && !wakeLock){
+        navigator.wakeLock.request("screen").then(function(lock){
+          wakeLock = lock;
+          lock.addEventListener("release", function(){ wakeLock = null; });
+        }).catch(function(){});
+      } else if(!on && wakeLock){
+        wakeLock.release().catch(function(){});
+        wakeLock = null;
+      }
+    }catch(e){}
+  }
+
+  /* ---------- 목록 ---------- */
+  function buildList(){
+    var frag = document.createDocumentFragment();
+    WORDS.forEach(function(w, i){
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", w.en + " 부터 재생");
+      b.innerHTML = '<span class="num">' + (i+1) + '</span>' +
+                    '<span class="w"><span class="e"></span><span class="k"></span></span>';
+      b.querySelector(".e").textContent = w.en;
+      b.querySelector(".k").textContent = w.ko + " · " + w.gl;
+      b.addEventListener("click", function(){ start(i, true); });
+      li.appendChild(b);
+      frag.appendChild(li);
+    });
+    listEl.appendChild(frag);
+  }
+
+  /* ---------- 이벤트 ---------- */
+  playBtn.addEventListener("click", function(){
+    if(playing) halt();
+    else start(idx, true);
+  });
+
+  prevBtn.addEventListener("click", function(){
+    if(playing) start(idx - 1, autoNext);
+    else { halt(); idx = Math.max(0, idx - 1); render(); setBadge("준비", true); }
+  });
+
+  nextBtn.addEventListener("click", function(){
+    if(playing) start(idx + 1, autoNext);
+    else { halt(); idx = Math.min(WORDS.length - 1, idx + 1); render(); setBadge("준비", true); }
+  });
+
+  replayBtn.addEventListener("click", function(){
+    start(idx, false);
+  });
+
+  rateSel.addEventListener("change", function(){
+    if(playing) start(idx, autoNext);
+  });
+
+  voiceSel.addEventListener("change", function(){
+    pickVoiceFromSelect();
+    if(playing) start(idx, autoNext);
+  });
+
+  meaningChk.addEventListener("change", function(){
+    if(!meaningChk.checked) meaningChk.setAttribute("aria-checked","false");
+    else meaningChk.setAttribute("aria-checked","true");
+  });
+
+  // 목록에서 단어를 눌러 시작하는 것도 사용자 제스처 → 워밍업이 필요 없다.
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && playing && synth){ try{ synth.resume(); }catch(e){} }
+  });
+
+  if(synth){
+    if(synth.getVoices) loadVoices();
+    if(typeof synth.onvoiceschanged !== "undefined"){
+      synth.onvoiceschanged = loadVoices;
+    }
+    // 일부 안드로이드 브라우저는 목록이 늦게 채워진다.
+    var tries = 0;
+    var poll = setInterval(function(){
+      tries++;
+      if(synth.getVoices && (synth.getVoices()||[]).length){ loadVoices(); clearInterval(poll); }
+      else if(tries > 20) clearInterval(poll);
+    }, 300);
+  }
+
+  buildList();
+  render();
+  setBadge("준비", true);
+  updatePlayBtn();
+})();
+</script>
+</body>
+</html>
