@@ -433,6 +433,14 @@ function renderPet(){
 function renderPetCard(){
   if(!pcImg) return;
   var lv = levelOf(RPG.xp), pr = levelProgress(RPG.xp);
+  /* 상단 1줄 바도 같은 값으로 맞춘다 */
+  if(pbLv){
+    pbLv.textContent = "Lv." + lv.n + " " + lv.short;
+    pbName.textContent = "HIHI " + lv.pet;
+    pbFill.style.width = pr.pct + "%";
+    pbXp.textContent = pr.need ? (RPG.xp + "/" + pr.need + " XP") : ("MAX " + RPG.xp + " XP");
+    if(pbStreak) pbStreak.textContent = "🔥" + streakDays();
+  }
   pcImg.src = lv.img;
   pcAvatar.className = "pc-avatar lv" + lv.n;
   pcBadgeIcon.textContent = lv.icon;
