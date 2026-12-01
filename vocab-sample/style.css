@@ -319,9 +319,11 @@
     background:var(--card);border:1px solid var(--card-line);color:var(--card-dim);cursor:pointer;flex:0 0 auto;
   }
   .rowchips button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#FFF8E8;}
-  .qopts{display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-  .qopts::-webkit-scrollbar{display:none;}
-  .qopts > *{flex:0 0 auto;}
+  .qopts{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0 0 8px;}
+  .qopts .grade{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+  .qopts .grade button{height:31px;font-size:12px;}
+  .qopts > .minitog{flex:0 0 auto;}
+  .qopts > .minitog[aria-pressed="true"]{box-shadow:0 2px 8px rgba(47,93,58,.22);}
   .grade{
     display:inline-flex;background:var(--tool-bg);border:1px solid var(--tool-line);border-radius:999px;padding:2px;gap:2px;
   }
