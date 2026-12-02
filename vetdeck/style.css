@@ -900,9 +900,10 @@
     border:1.6px dashed #D9C79E;
   }
   .chasefield .cookie{
-    position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-size:30px;line-height:1;
+    position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:32px;height:32px;line-height:0;
     transition:left .08s linear,top .08s linear;filter:drop-shadow(0 3px 6px rgba(120,80,20,.28));
   }
+  .chasefield .cookie svg{width:100%;height:100%;display:block;}
   .chasefield .chaser{
     position:absolute;left:50%;top:34%;width:132px;height:74px;object-fit:cover;border-radius:12px;
     transform:translate(-50%,-50%);filter:drop-shadow(0 8px 16px rgba(80,50,10,.28));pointer-events:none;
