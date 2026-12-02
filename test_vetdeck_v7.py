@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = "/workspace/work/vet-inventory-app"
 PORT = 8103
-BASE = f"http://127.0.0.1:{PORT}/vetdeck/"
+BASE = os.environ.get("VETDECK_URL") or f"http://127.0.0.1:{PORT}/vetdeck/"
 
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -293,6 +293,17 @@ with sync_playwright() as p:
     check("미니게임 제목/안내", "10초 간식 쫓기" in page.inner_text("#chaseTitle"), page.inner_text("#chaseTitle"))
     c1 = page.inner_text("#chaseClock"); page.wait_for_timeout(1200); c2 = page.inner_text("#chaseClock")
     check("미니게임 카운트다운", float(c2) < float(c1), f"{c1} → {c2}")
+    # 손가락으로 쿠키 흔들기
+    fb = page.locator("#chaseField").bounding_box()
+    cookie_before = page.evaluate("()=>{const s=document.getElementById('chaseCookie').style; return s.left+'|'+s.top;}")
+    page.mouse.move(fb["x"] + fb["width"]*0.2, fb["y"] + fb["height"]*0.2)
+    page.mouse.down()
+    for i in range(4):
+        page.mouse.move(fb["x"] + fb["width"]*(0.2 + 0.15*i), fb["y"] + fb["height"]*(0.2 + 0.1*i))
+        page.wait_for_timeout(90)
+    page.mouse.up()
+    cookie_after = page.evaluate("()=>{const s=document.getElementById('chaseCookie').style; return s.left+'|'+s.top;}")
+    check("손가락으로 쿠키 이동", cookie_before != cookie_after, f"{cookie_before} → {cookie_after}")
     xp_b = xp(page)
     page.evaluate("()=>VetDeck.endChase()"); page.wait_for_timeout(600)
     check("미니게임 종료 +25 XP", xp(page) - xp_b == 25, f"{xp_b} → {xp(page)}")

@@ -2727,6 +2727,18 @@ function wireEvents(){
 
   /* 간식 쫓기 */
   chaseClose.addEventListener("click", endChase);
+  var chaseField = $("chaseField");
+  if(chaseField){
+    /* 손가락/마우스로 필드를 문지르면 쿠키가 그 자리로 달아난다 */
+    chaseField.addEventListener("pointerdown", chasePoint);
+    chaseField.addEventListener("pointermove", function(ev){
+      if(ev.pointerType === "mouse" && !(ev.buttons & 1)) return;
+      chasePoint(ev);
+    }, { passive:true });
+    chaseField.addEventListener("touchmove", function(ev){
+      if(ev.touches && ev.touches[0]) chasePoint(ev.touches[0]);
+    }, { passive:true });
+  }
 
   /* 손가락 문지르기 */
   var rubEl = pcAvatar;
