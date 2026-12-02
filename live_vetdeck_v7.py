@@ -48,7 +48,7 @@ with sync_playwright() as p:
     check("라이브 진입·단어 로드", page.evaluate("()=>VetDeck.words().length") == 3272)
 
     # --- 스크린샷 1: 메인 ---
-    page.evaluate("()=>window.scrollTo(0,0)"); page.wait_for_timeout(500)
+    page.evaluate("()=>window.scrollTo(0,0)"); page.wait_for_timeout(3600)   # 도감 해금 토스트 사라진 뒤
     page.screenshot(path=f"{OUT}/vetdeck_v7_메인.png")
     check("스크린샷 메인 저장", os.path.exists(f"{OUT}/vetdeck_v7_메인.png"))
 
@@ -61,14 +61,13 @@ with sync_playwright() as p:
     check("스크린샷 퀴즈 저장", os.path.exists(f"{OUT}/vetdeck_v7_퀴즈.png"))
 
     # --- 스크린샷 3: 미니게임 ---
-    page.evaluate("()=>VetDeck.openChase()"); page.wait_for_timeout(700)
+    page.evaluate("()=>VetDeck.openChase()"); page.wait_for_timeout(400)
     fb = page.locator("#chaseField").bounding_box()
-    page.mouse.move(fb["x"] + fb["width"]*0.76, fb["y"] + fb["height"]*0.28)
+    page.mouse.move(fb["x"] + fb["width"]*0.5, fb["y"] + fb["height"]*0.5)
     page.mouse.down()
-    page.mouse.move(fb["x"] + fb["width"]*0.78, fb["y"] + fb["height"]*0.30)
+    page.mouse.move(fb["x"] + fb["width"]*0.15, fb["y"] + fb["height"]*0.88, steps=2)
     page.mouse.up()
-    page.wait_for_timeout(260)
-    page.screenshot(path=f"{OUT}/vetdeck_v7_미니게임.png")
+    page.screenshot(path=f"{OUT}/vetdeck_v7_미니게임.png", animations="disabled")
     check("스크린샷 미니게임 저장", os.path.exists(f"{OUT}/vetdeck_v7_미니게임.png"))
     check("미니게임 화면 표시", page.evaluate("()=>!document.getElementById('chase').hidden"))
     page.evaluate("()=>VetDeck.endChase()"); page.wait_for_timeout(400)
