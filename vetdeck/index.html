@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ko" data-theme="cream">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF3E3">
+<meta name="description" content="ONMARU VetDeck — 수의학 용어 음성 단어장. 3,272개 용어의 영어 발음·강세·뜻을 듣고, 함정 발음 3지선다와 뜻 2지선다 복습 퀴즈로 외웁니다. 콤보·피버·일일미션·스티커 도감.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ONMARU VetDeck">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ONMARU VetDeck v7</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= 잠금 화면 ================= -->
+<section class="lock" id="lock" aria-label="잠금 화면">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon"><span id="lockEmoji">🔒</span><img id="lockFace" src="stickers/w_spark.webp" alt="" hidden></div>
+    <h1 class="locktitle">ONMARU <b>VetDeck</b></h1>
+    <p class="locksub" id="lockSub">수의학 용어 음성 단어장 · 3,272</p>
+    <div class="lockdots" id="lockDots" aria-label="입력된 비밀번호 자릿수"><i></i><i></i><i></i><i></i></div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="fn" data-k="del" aria-label="한 자리 지우기">⌫</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="fn" data-k="ok" aria-label="확인">✓</button>
+    </div>
+    <p class="lockmsg" id="lockMsg">비밀번호 4자리를 입력하세요</p>
+    <p class="lockfoot">Curated by Yongmin Lee, DVM · ONMARU Animal Medical Center</p>
+  </div>
+</section>
+
+<!-- ================= 앱 ================= -->
+<div id="app" hidden>
+
+<div class="lights" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <h1>ONMARU <span class="vd">VetDeck</span></h1>
+    <span class="tag" id="brandTag">3,272</span>
+  </div>
+  <div class="themes" role="group" aria-label="테마 선택">
+    <button type="button" data-theme="cream" aria-pressed="true">🎄 크림</button>
+    <button type="button" data-theme="green" aria-pressed="false">🌲 딥그린</button>
+  </div>
+</header>
+
+<!-- HIHI · 레벨 1줄 바 (탭하면 상세 카드) -->
+<button type="button" class="petbar" id="petBar" aria-expanded="false" aria-controls="petCard" aria-label="내 학습 기록과 HIHI">
+  <span class="pb-em" aria-hidden="true">🐾</span>
+  <span class="pb-lv" id="pbLv">Lv.1 인턴</span>
+  <span class="pb-nm" id="pbName">HIHI 아기냥</span>
+  <span class="pb-gauge" aria-hidden="true"><i id="pbFill"></i></span>
+  <span class="pb-xp" id="pbXp">0/100 XP</span>
+  <span class="pb-streak" id="pbStreak">🔥1</span>
+  <span class="pb-chev" aria-hidden="true">▼</span>
+</button>
+
+<section class="petcard" id="petCard" hidden aria-label="내 학습 &amp; HIHI">
+  <div class="pc-top">
+    <div class="pc-avatar lv1" id="pcAvatar">
+      <img id="pcImg" src="stickers/love.webp" alt="HIHI" width="220" height="211" decoding="async" draggable="false">
+      <span class="pc-badgeicon" id="pcBadgeIcon" aria-hidden="true">🌱</span>
+      <span class="pc-halo" id="pcHalo" aria-hidden="true"></span>
+    </div>
+    <div class="pc-info">
+      <div class="pc-name" id="pcName">HIHI 아기냥</div>
+      <div class="pc-lv" id="pcLv">Lv.1 인턴 수의사</div>
+      <div class="pc-xpbar"><i id="pcXpFill"></i></div>
+      <div class="pc-xptxt" id="pcXpTxt">100 XP 남음 · 다음 Lv.2 레지던트</div>
+      <div class="pc-hearts">
+        <span aria-hidden="true" style="font-size:10px;">❤️</span>
+        <span class="pc-heartbar"><i id="pcHeartsFill"></i></span>
+        <b id="pcHeartsLb">20/100</b>
+      </div>
+      <div class="pc-intim" id="pcIntim">친밀도 Lv.1 · 다음 보은까지 80</div>
+    </div>
+  </div>
+
+  <div class="pc-stats">
+    <div class="pc-stat"><b id="pcDays">1일</b><span>연속 출석</span></div>
+    <div class="pc-stat"><b id="pcWords">0개</b><span>오늘 들은 단어</span></div>
+    <div class="pc-stat"><b id="pcQuizN">0문제</b><span>오늘 푼 퀴즈</span></div>
+  </div>
+
+  <div class="pc-miss" id="pcMiss">
+    <div class="pc-misshead">
+      <b>🎯 오늘의 미션</b>
+      <span id="pcMissCount">0/3</span>
+    </div>
+    <div class="missrow" data-m="listen"><span>🎧 단어 10개 듣기</span><i>0/10</i></div>
+    <div class="missrow" data-m="set"><span>🧠 퀴즈 1세트 완주</span><i>0/1</i></div>
+    <div class="missrow" data-m="grad"><span>🎓 오답 3개 졸업</span><i>0/3</i></div>
+    <button type="button" class="chestbtn" id="chestBtn">🎁 오늘의 보물상자 · +50 XP</button>
+  </div>
+
+  <div class="pc-badges" id="pcBadges" aria-label="보유 배지"></div>
+  <div class="pc-actions">
+    <button type="button" id="petBtn">🐾 쓰다듬기</button>
+    <button type="button" id="snackBtn" class="snack">🍪 간식 주기</button>
+    <button type="button" id="colBtn" class="colbtn">🏆 도감 <span id="colCount">0/13</span></button>
+  </div>
+</section>
+
+<label class="bookrow">
+  <span class="bk" aria-hidden="true">📖</span>
+  <select id="book" aria-label="교재 선택"></select>
+</label>
+
+<nav class="tabs" role="tablist" aria-label="화면 선택">
+  <button type="button" id="tabAll" role="tab" aria-selected="true" aria-controls="listPanel">전체 (0)</button>
+  <button type="button" id="tabStar" role="tab" aria-selected="false" aria-controls="listPanel">암기장 ★ (0)</button>
+  <button type="button" id="tabWrong" role="tab" aria-selected="false" aria-controls="listPanel">오답노트 (0)</button>
+  <button type="button" id="tabQuiz" role="tab" aria-selected="false" aria-controls="quizPanel">복습 퀴즈</button>
+</nav>
+
+<div id="warn">이 브라우저는 음성 합성(Web Speech API)을 지원하지 않습니다. Chrome 최신 버전에서 열어 주세요.</div>
+<div id="loading" class="listmsg show">단어장을 불러오는 중…</div>
+
+<!-- ============ 플레이어 ============ -->
+<div class="player" id="player">
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="cardmain">
+      <div class="cardhead">
+        <span class="badge idle" id="badge">준비</span>
+        <span class="counter" id="counter">1 / 1</span>
+        <button class="star" id="star" type="button" aria-label="암기장에 담기" aria-pressed="false">☆</button>
+      </div>
+      <div class="en" id="en">—</div>
+      <div class="ko" id="ko"></div>
+      <div class="gl" id="gl"></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="hidehint" id="hidehint">카드를 탭하면 발음·뜻이 보입니다</div>
+    </div>
+    <div class="mascot"><img id="mascot" src="stickers/love.webp" alt="" width="220" height="211" decoding="async"></div>
+  </section>
+
+  <div class="row">
+    <button id="prev" class="btn" type="button" aria-label="이전 단어">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>이전</span>
+    </button>
+    <button id="play" class="btn primary" type="button" aria-label="연속 재생">
+      <svg class="ic ic-play ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6c0-.9 1-1.4 1.7-.9l8.2 6.4c.6.5.6 1.4 0 1.8l-8.2 6.4c-.7.5-1.7 0-1.7-.9z"/></svg>
+      <svg class="ic ic-pause ic-fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1.3"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.3"/></svg>
+      <span id="playLabel">재생</span>
+    </button>
+    <button id="next" class="btn" type="button" aria-label="다음 단어">
+      <span>다음</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg" id="modeSeg" role="group" aria-label="반복 모드">
+      <button type="button" data-mode="once" aria-pressed="false">1회</button>
+      <button type="button" data-mode="three" aria-pressed="true">3회</button>
+      <button type="button" data-mode="loop" aria-pressed="false">무한</button>
+    </div>
+    <button type="button" id="hideBtn" class="tool" aria-pressed="false" aria-label="가리기 모드">🙈 가리기</button>
+    <button type="button" id="settingsBtn" class="tool" aria-expanded="false" aria-controls="settings">⚙️ 설정</button>
+  </div>
+
+  <div class="toolbar trow2">
+    <button type="button" id="repeatBtn" class="tool" aria-pressed="false" aria-label="전체 반복">🔁 전체반복</button>
+    <button type="button" id="shufBtn" class="tool" aria-pressed="false" aria-label="목록 셔플">🔀 셔플</button>
+  </div>
+
+  <section class="settings" id="settings" hidden aria-label="설정">
+    <div class="grid2">
+      <label class="field">
+        <span>속도</span>
+        <select id="rate" class="sel" aria-label="재생 속도">
+          <option value="0.75">0.75x 천천히</option>
+          <option value="0.85" selected>0.85x 추천</option>
+          <option value="1">1.0x 보통</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>발음 사이 간격</span>
+        <select id="gap" class="sel" aria-label="발음 사이 간격">
+          <option value="500">0.5초</option>
+          <option value="800" selected>0.8초</option>
+          <option value="1200">1.2초</option>
+          <option value="1800">1.8초</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="toggle">
+      <div><b>뜻 함께 읽기 (한국어)</b><small>영어 반복 뒤에 뜻을 1회 읽습니다</small></div>
+      <label class="switch"><input type="checkbox" id="meaning" checked aria-label="뜻 함께 읽기"><i></i></label>
+    </div>
+
+    <div class="field">
+      <span>📅 학습 플랜 · 오늘의 단어</span>
+      <select id="planSel" class="sel" aria-label="학습 플랜">
+        <option value="100" selected>100일 (하루 ~33개)</option>
+        <option value="30">30일 (하루 ~109개)</option>
+      </select>
+      <div class="planrow">
+        <b id="planDay">1/100일차</b>
+        <span id="planCnt">오늘 33개</span>
+        <button type="button" id="planReset">1일차로 초기화</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span>⏱️ 자동 정지 타이머</span>
+      <select id="sleepSel" class="sel" aria-label="자동 정지 타이머">
+        <option value="0" selected>끄기</option>
+        <option value="15">15분</option>
+        <option value="30">30분</option>
+        <option value="60">60분</option>
+      </select>
+      <div class="note" id="sleepNote"></div>
+    </div>
+
+    <div class="field">
+      <span>영어 음성</span>
+      <div class="voicerow">
+        <select id="voice" class="sel" aria-label="영어 음성 선택"></select>
+        <button type="button" id="voiceTest" aria-label="영어 음성 테스트">테스트</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span>학습 기록</span>
+      <div class="backuprow">
+        <button type="button" id="backupBtn">💾 백업 저장</button>
+        <button type="button" id="restoreBtn">📂 기록 불러오기</button>
+      </div>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <div class="note" id="backupNote"></div>
+    </div>
+
+    <button type="button" class="lockbtn" id="relockBtn">🔒 다시 잠그기</button>
+
+    <div class="note" id="koNote"></div>
+  </section>
+
+</div>
+
+<!-- ============ 목록 ============ -->
+<section class="listwrap" id="listPanel">
+  <div class="listtop">
+    <span class="sech"><span class="hol" aria-hidden="true">🎄</span><span id="listTitle">단어 목록</span></span>
+    <span class="sech" id="listCount" style="background:transparent;color:var(--dim);font-weight:800;font-size:11px;"></span>
+  </div>
+
+  <div class="bulkrow" id="wrongBulk" hidden>
+    <button type="button" id="starAllBtn">★ 전체 암기장에 담기</button>
+  </div>
+
+  <div class="searchbox" id="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="영어·발음·뜻 검색" aria-label="단어 검색">
+    <button type="button" id="qClear" aria-label="검색어 지우기">지우기</button>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="알파벳 필터"></div>
+  <div class="listmsg" id="listMsg"></div>
+  <ol class="words" id="list"></ol>
+  <button type="button" class="morebtn" id="moreBtn" hidden>더 보기 <b id="moreCount">80</b></button>
+</section>
+
+<!-- ============ 복습 퀴즈 ============ -->
+<section class="quizwrap" id="quizPanel" hidden>
+  <div class="listtop">
+    <span class="sech"><span class="hol" aria-hidden="true">🎅</span>복습 퀴즈</span>
+    <span class="sech" id="quizMeta" style="background:transparent;color:var(--dim);font-weight:800;font-size:11px;"></span>
+  </div>
+
+  <div class="feverbar" id="feverBar" hidden>
+    <span class="fb-tag" id="fbTag">🔥 FEVER ×1.5</span>
+    <span class="fb-gauge"><i id="fbFill"></i></span>
+    <span class="fb-combo" id="fbCombo">3콤보</span>
+  </div>
+
+  <div class="rowchips" id="rangeChips" role="group" aria-label="출제 범위">
+    <button type="button" data-range="plan" aria-pressed="false">📅 오늘의 단어</button>
+    <button type="button" data-range="all" aria-pressed="true">전체 랜덤</button>
+    <button type="button" data-range="0-9" aria-pressed="false">0-9</button>
+    <button type="button" data-range="A" aria-pressed="false">A</button>
+    <button type="button" data-range="B" aria-pressed="false">B</button>
+    <button type="button" data-range="C" aria-pressed="false">C</button>
+    <button type="button" data-range="D" aria-pressed="false">D</button>
+    <button type="button" data-range="E" aria-pressed="false">E</button>
+    <button type="button" data-range="F" aria-pressed="false">F</button>
+    <button type="button" data-range="G" aria-pressed="false">G</button>
+    <button type="button" data-range="H" aria-pressed="false">H</button>
+    <button type="button" data-range="I" aria-pressed="false">I</button>
+    <button type="button" data-range="J" aria-pressed="false">J</button>
+    <button type="button" data-range="K" aria-pressed="false">K</button>
+    <button type="button" data-range="L" aria-pressed="false">L</button>
+    <button type="button" data-range="M" aria-pressed="false">M</button>
+    <button type="button" data-range="N" aria-pressed="false">N</button>
+    <button type="button" data-range="O" aria-pressed="false">O</button>
+    <button type="button" data-range="P" aria-pressed="false">P</button>
+    <button type="button" data-range="Q" aria-pressed="false">Q</button>
+    <button type="button" data-range="R" aria-pressed="false">R</button>
+    <button type="button" data-range="S" aria-pressed="false">S</button>
+    <button type="button" data-range="T" aria-pressed="false">T</button>
+    <button type="button" data-range="U" aria-pressed="false">U</button>
+    <button type="button" data-range="V" aria-pressed="false">V</button>
+    <button type="button" data-range="W" aria-pressed="false">W</button>
+    <button type="button" data-range="X" aria-pressed="false">X</button>
+    <button type="button" data-range="Y" aria-pressed="false">Y</button>
+    <button type="button" data-range="Z" aria-pressed="false">Z</button>
+    <button type="button" data-range="star" aria-pressed="false">★ 암기장</button>
+    <button type="button" data-range="wrong" aria-pressed="false">오답노트</button>
+  </div>
+
+  <div class="qopts">
+    <div class="grade" role="group" aria-label="채점 방식">
+      <button type="button" data-grade="immediate" aria-pressed="true">즉시 채점</button>
+      <button type="button" data-grade="batch" aria-pressed="false">모아 채점</button>
+    </div>
+    <button type="button" class="minitog" id="unfairBtn" aria-pressed="true" aria-label="안 맞힌 문제 우선" title="안 맞힌 문제 우선">🎯 오답 우선</button>
+    <button type="button" class="minitog" id="speedBtn" aria-pressed="false" aria-label="스피드 모드" title="스피드 모드">⚡ 스피드</button>
+    <button type="button" class="minitog icon" id="soundBtn" aria-pressed="true" aria-label="효과음" title="효과음">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.8v12.4L7.2 14.5H4z"/><path class="wave" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M4.4 4.4 19.6 19.6"/></svg>
+    </button>
+    <button type="button" class="minitog icon" id="autoSayBtn" aria-pressed="true" aria-label="채점 후 발음 자동 재생" title="채점 후 발음 자동 재생">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.6" width="6" height="10.6" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3"/></svg>
+    </button>
+  </div>
+
+  <div class="reaction" id="reaction">
+    <div class="rimg"><img id="reactImg" src="stickers/love.webp" alt="" width="220" height="211" decoding="async"></div>
+    <div>
+      <div class="rt1" id="reactTitle">준비됐어요</div>
+      <div class="rt2" id="reactSub">발음과 뜻을 둘 다 맞혀야 정답</div>
+    </div>
+    <div class="scorepill" id="scorePill">0 / 10</div>
+  </div>
+
+  <div class="donecard" id="quizDone"></div>
+  <div class="tipmsg" id="quizEmpty"></div>
+  <ol class="quiz" id="quizList"></ol>
+
+  <div class="quizfoot" id="quizFoot">
+    <button type="button" class="btn" id="newQuizBtn">새 10문제 출제</button>
+    <button type="button" class="btn primary" id="gradeBtn">채점하기</button>
+  </div>
+</section>
+
+<footer>
+  <div class="copy">Curated by Yongmin Lee, DVM · ONMARU Animal Medical Center</div>
+  <div class="copy2">© 2026 ONMARU Animal Medical Center. Designed &amp; Curated by Yongmin Lee, DVM.</div>
+  영어 반복 → 한국어 뜻 → 다음 단어 · Web Speech API · 기기에 설치된 음성으로 재생됩니다
+</footer>
+
+</div><!-- /#app -->
+
+<div class="chase" id="chase" hidden role="dialog" aria-modal="true" aria-labelledby="chaseTitle">
+  <div class="chasehead">
+    <b id="chaseTitle">🍪 10초 간식 쫓기</b>
+    <span class="chaseclock" id="chaseClock">10.0</span>
+    <button type="button" class="chaseclose" id="chaseClose" aria-label="간식 쫓기 닫기">✕</button>
+  </div>
+  <p class="chasehint">손가락을 움직여 쿠키를 흔들어 주세요 — HIHI가 쫓아옵니다</p>
+  <div class="chasefield" id="chaseField">
+    <span class="cookie" id="chaseCookie">🍪</span>
+    <img class="chaser" id="chaseCat" src="stickers/w_treat.webp" alt="HIHI">
+    <span class="nham" id="chaseSay">냠냠!</span>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="pop" aria-hidden="true"><img id="popImg" src="stickers/moved.webp" alt="" width="220" height="211"><span class="ptxt" id="popTxt"></span></div>
+
+<div class="lvmodal" id="lvModal" hidden role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+  <div class="lvbox">
+    <img class="lvwide" id="lvWide" src="stickers/w_party.webp" alt="" width="320" height="180">
+    <div class="lvtag">LEVEL UP · 승급 배지</div>
+    <div class="lvb" id="lvIcon">🩺</div>
+    <h2 id="lvTitle">Lv.2 레지던트</h2>
+    <p id="lvDesc">간식을 받아먹고 쑥쑥 자랐어요.</p>
+    <img class="lvpet" id="lvImg" src="stickers/yum.webp" alt="HIHI" width="220" height="211">
+    <button type="button" class="lvokbtn" id="lvOk">좋아, 계속 달릴게!</button>
+  </div>
+</div>
+
+<div class="colmodal" id="colModal" hidden role="dialog" aria-modal="true" aria-labelledby="colTitle">
+  <div class="colbox">
+    <div class="colhead">
+      <h2 id="colTitle">🏆 스티커 도감</h2>
+      <button type="button" class="colclose" id="colClose" aria-label="도감 닫기">✕</button>
+    </div>
+    <p class="colsub" id="colSub">조건을 달성하면 HIHI의 컷이 해금됩니다</p>
+    <div class="colgrid" id="colGrid"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
